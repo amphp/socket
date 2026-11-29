@@ -217,7 +217,12 @@ final class Socks5SocketConnector implements SocketConnector
         $connector = $this->socketConnector ?? socketConnector();
 
         $socket = $connector->connect($this->proxyAddress, $context, $cancellation);
-        self::tunnel($socket, (string) $uri, $this->username, $this->password, $cancellation);
+
+        try {
+            self::tunnel($socket, (string) $uri, $this->username, $this->password, $cancellation);
+        } catch (SocketException $exception) {
+            throw new ConnectException('SOCKS5 connection failed: ' . $exception->getMessage(), previous: $exception);
+        }
 
         return $socket;
     }
