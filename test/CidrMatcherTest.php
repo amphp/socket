@@ -31,6 +31,28 @@ class CidrMatcherTest extends TestCase
 
     private array $tests = [
         [
+            "cidr" => "::/0",
+            "tests" => [
+                "::1" => true,
+                "ffff::" => true,
+            ],
+        ],
+        [
+            "cidr" => "192.0.2.1/24",
+            "tests" => [
+                "192.0.2.255" => true,
+                "192.0.3.0" => false,
+            ],
+        ],
+        [
+            "cidr" => "2001:db8:0:80::/57",
+            "tests" => [
+                "2001:db8:0:7f::" => false,
+                "2001:db8:0:ff::" => true,
+                "2001:db8:0:100::" => false,
+            ],
+        ],
+        [
             "cidr" => "192.30.252.0/22",
             "tests" => [
                 "192.30.252.0" => true,
