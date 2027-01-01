@@ -25,10 +25,12 @@ final class CidrMatcher
     {
         [$networkAddress, $bits] = $this->parse($cidr);
 
-        $binMask = \str_split(\str_repeat('1', $bits) . \str_repeat('0', 128 - $bits), 8);
-
-        /** @psalm-suppress InvalidScalarArgument */
-        $mask = \implode("", \array_map(fn ($byte) => \chr(\bindec($byte)), $binMask));
+        $mask = \str_repeat("\xff", \intdiv($bits, 8));
+        $remainder = $bits % 8;
+        if ($remainder !== 0) {
+            $mask .= \chr(0xff ^ (0xff >> $remainder));
+        }
+        $mask = \str_pad($mask, 16, "\0");
 
         $this->address = $networkAddress & $mask;
         $this->mask = $mask;
